@@ -92,5 +92,6 @@ The review and self-check list for projects that use this guide. In a codebase w
 | Wrong | Right |
 |-------|-------|
 | Reading the `solid-js` version from the monorepo root | Read the `package.json` nearest to the file |
-| `classList`, `<Index>`, `Context.Provider` or path setters in a 2.x package | The 2.x forms in [the version table](SKILL.md#solid-versions) |
+| `classList`, `<Index>`, `Context.Provider`, path setters, `splitProps`, `mergeProps` or `JSX` imported from `solid-js` in a 2.x package | The 2.x forms in [the version table](SKILL.md#solid-versions) |
+| Server records from a signal or async memo in a 2.x `<For>` with no `keyed` | `keyed={(item) => item.id}`, or a projected store that reconciles by `id` |
 | Solid code copied from a package on another Solid version | Write it for this package's version |

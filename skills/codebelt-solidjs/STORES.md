@@ -76,7 +76,8 @@ import type {BookingWizardContextValue} from './BookingWizardProvider.types';
 
 export const BookingWizardContext = createContext<BookingWizardContextValue>();
 
-// useContext throws when no provider is mounted (in 1.x, check for undefined and throw yourself)
+// useContext throws when no provider is mounted (in 1.x, check for undefined and throw yourself).
+// The Solid 2 docs would call useContext directly; this guide keeps the wrapper by choice.
 export function useBookingWizard(): BookingWizardContextValue {
   return useContext(BookingWizardContext);
 }

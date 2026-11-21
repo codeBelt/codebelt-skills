@@ -14,6 +14,8 @@ How test files are structured, named and placed.
 
 Use the runner the project already has: typically `bun:test` or Vitest (with `vite-plugin-solid`), sometimes Jest. They share `describe`, `test`, `expect`, `test.each` and lifecycle hooks, so only the imports change. JSX in tests needs the project's Solid transform (the Vite plugin, or a Bun preload); if component tests can't run in the current setup, say so and leave the tooling to the user.
 
+In a 2.x package, test and data libraries need their Solid 2 builds. The `latest` npm tag of `@solidjs/testing-library`, `vite-plugin-solid` and `@tanstack/solid-query` can still target 1.x, so check a package's `peerDependencies` for `solid-js` 2 before suggesting it.
+
 ## Test Structure
 
 One `describe` per function under test. Use `test` (not `it`), and `test.each` with an **array of objects** for tables of cases. Shared fixtures live at the top of the file, outside `describe` blocks.

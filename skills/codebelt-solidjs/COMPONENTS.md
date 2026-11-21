@@ -130,6 +130,9 @@ type Props = {
 
 // ✅ Right: callers fill in the pieces
 // ui/panel/Panel.tsx
+import {Show} from 'solid-js';
+import type {JSX} from '@solidjs/web'; // 1.x: from 'solid-js'
+
 type Props = {
   header?: JSX.Element;
   footer?: JSX.Element;
@@ -230,6 +233,8 @@ A component that renders or forwards a value whose shape the caller decides is *
 
 ```tsx
 // ui/list/List.tsx
+import type {JSX} from '@solidjs/web'; // 1.x: from 'solid-js'
+
 type Props<TItem> = {
   items: TItem[];
   renderItem: (item: TItem) => JSX.Element;

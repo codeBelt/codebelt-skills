@@ -27,7 +27,7 @@ The guide assumes:
 - Optionally, a schema validation library for API responses (Zod, Valibot, ArkType or similar)
 - Bun, Vitest or Jest for tests
 
-Use the router, UI library, icon set, styling approach, HTTP client, fetching library, validator and test runner the project already has, and only those. When the project uses ESLint, it should include `eslint-plugin-solid`, which catches destructured props and similar mistakes automatically: the `recommended` config in a 1.x package, the `v2` config (`eslint-plugin-solid/configs/v2`, which needs ESLint 9+ and Node 22+) in a 2.x package. Suggest it when it's missing, and add it only if the user agrees.
+Use the router, UI library, icon set, styling approach, HTTP client, fetching library, validator and test runner the project already has, and only those. When the project uses ESLint, it should include `eslint-plugin-solid`, which catches destructured props and similar mistakes automatically: the `recommended` config in a 1.x package, the `v2` config (`eslint-plugin-solid/configs/v2`) in a 2.x package. Suggest it when it's missing, and add it only if the user agrees.
 
 ## Solid Versions
 
@@ -44,14 +44,16 @@ Where this guide's own rules use an API that differs between versions:
 |------------|-----|-----|
 | Conditional classes, never string building | `class="btn" classList={{active: isActive()}}` | `class={['btn', {active: isActive()}]}` (`classList` is removed) |
 | Lists of strings or numbers, or keyed by position | `<Index each={...}>` | `<For each={...} keyed={false}>` (`<Index>` is removed) |
-| Lists of records from a server, which arrive as new objects on each fetch | `<For>` keys by reference: keep references stable with a store and `reconcile` | `<For each={...} keyed={(item) => item.id}>`; the default identity key rebuilds every row, losing focus and local state |
+| Lists of records from a server | `<For>` keys by reference: keep references stable with a store and `reconcile` | `<For>` also keys by reference. A projected store (`createStore(fn)`) already reconciles by `id`, so the default works there. When the list comes from a signal or async memo that returns new objects on each fetch, key it: `<For each={...} keyed={(item) => item.id}>{(item) => <Row item={item()} />}</For>` (rows are accessors in this form). Otherwise every row is rebuilt, losing focus and local state |
 | Store actions write through the setter | Path setter: `setState('toasts', (previousToasts) => [...previousToasts, toast])` | Draft setter: `setState((draft) => { draft.toasts.push(toast); })` |
 | Store imports | `createStore` from `solid-js/store` | `createStore` from `solid-js` |
 | Providers in their own `.tsx` file | `<BookingWizardContext.Provider value={value}>` | `<BookingWizardContext value={value}>` (`.Provider` is removed) |
-| `use{Name}` function that throws when the provider is missing | Check for `undefined` and throw | Keep the function, so every consumer imports the same name; `useContext` on a context without a default already throws, so the explicit check can go |
+| `use{Name}` function that throws when the provider is missing | Check for `undefined` and throw | `useContext` on a context without a default already throws, so the explicit check goes. The migration guide suggests dropping the wrapper too; this guide keeps it by choice, so every consumer imports the same name and never touches the context object |
+| Never destructure props; split or default them with Solid's helpers | `splitProps(props, ['class'])`, `mergeProps(defaults, props)` | `omit(props, 'class')`, `merge(defaults, props)` (`splitProps` and `mergeProps` are removed) |
+| `JSX` types in `Props` (`JSX.Element`) | `import type {JSX} from 'solid-js'` | `import type {JSX} from '@solidjs/web'` (`solid-js` no longer exports the JSX types) |
 | Tests read state right after an action | Reads update immediately | Writes are batched: call `flush()` before asserting |
 
-This table is checked against the stable Solid 2.0 migration guide (`solid-js@2.0.1`). If the docs or the package's own code disagree with it, they win.
+This table is checked against the stable Solid 2.0 migration guide (`solid-js@2.0.3`). If the docs or the package's own code disagree with it, they win.
 
 ## Quick Reference
 
@@ -153,7 +155,7 @@ export function GuestCard(props: Props) {
 
 - Declare the component as `export function Name(props: Props)`: a named function and a named export, not an arrow function.
 - Read props as `props.x` wherever they're used, in the signature and the body alike; never destructure them. This is the main visible difference from CodeBelt's React guide, which destructures in the signature.
-- Put conditional markup in `<Show>` or `<Switch>` and lists in Solid's list components (`<For>`, plus `<Index>` in 1.x or `<For keyed={false}>` in 2.x). In 2.x, key a list of server records by id, as the table above shows. No early returns and no `.map()` in JSX. Ternaries are fine for small inline values.
+- Put conditional markup in `<Show>` or `<Switch>` and lists in Solid's list components (`<For>`, plus `<Index>` in 1.x or `<For keyed={false}>` in 2.x). For lists of server records, follow the table above. No early returns and no `.map()` in JSX. Ternaries are fine for small inline values.
 - Signals, memos and handlers live inside the component. Inline a handler that only forwards a call; extract a `handle*` function when it has real logic.
 
 ### Splitting and Composing Components
