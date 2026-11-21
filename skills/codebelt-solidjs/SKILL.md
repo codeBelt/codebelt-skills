@@ -44,6 +44,7 @@ Where this guide's own rules use an API that differs between versions:
 |------------|-----|-----|
 | Conditional classes, never string building | `class="btn" classList={{active: isActive()}}` | `class={['btn', {active: isActive()}]}` (`classList` is removed) |
 | Lists of strings or numbers, or keyed by position | `<Index each={...}>` | `<For each={...} keyed={false}>` (`<Index>` is removed) |
+| Lists of records from a server, which arrive as new objects on each fetch | `<For>` keys by reference: keep references stable with a store and `reconcile` | `<For each={...} keyed={(item) => item.id}>`; the default identity key rebuilds every row, losing focus and local state |
 | Store actions write through the setter | Path setter: `setState('toasts', (previousToasts) => [...previousToasts, toast])` | Draft setter: `setState((draft) => { draft.toasts.push(toast); })` |
 | Store imports | `createStore` from `solid-js/store` | `createStore` from `solid-js` |
 | Providers in their own `.tsx` file | `<BookingWizardContext.Provider value={value}>` | `<BookingWizardContext value={value}>` (`.Provider` is removed) |
@@ -152,7 +153,7 @@ export function GuestCard(props: Props) {
 
 - Declare the component as `export function Name(props: Props)`: a named function and a named export, not an arrow function.
 - Read props as `props.x` wherever they're used, in the signature and the body alike; never destructure them. This is the main visible difference from CodeBelt's React guide, which destructures in the signature.
-- Put conditional markup in `<Show>` or `<Switch>` and lists in Solid's list components (`<For>`, plus `<Index>` in 1.x or `<For keyed={false}>` in 2.x). No early returns and no `.map()` in JSX. Ternaries are fine for small inline values.
+- Put conditional markup in `<Show>` or `<Switch>` and lists in Solid's list components (`<For>`, plus `<Index>` in 1.x or `<For keyed={false}>` in 2.x). In 2.x, key a list of server records by id, as the table above shows. No early returns and no `.map()` in JSX. Ternaries are fine for small inline values.
 - Signals, memos and handlers live inside the component. Inline a handler that only forwards a call; extract a `handle*` function when it has real logic.
 
 ### Splitting and Composing Components
