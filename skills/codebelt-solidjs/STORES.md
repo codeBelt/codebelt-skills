@@ -1,6 +1,6 @@
 # Store Patterns
 
-Where state lives, and how store and context files are laid out. The examples use 2.x syntax; for the 1.x store setter, import and provider, see [Solid Versions](SKILL.md#solid-versions).
+Where state lives, and how store and context files are laid out. The examples use Solid 2 syntax (see [The Solid API](SKILL.md#the-solid-api)).
 
 ## Table of Contents
 
@@ -76,7 +76,6 @@ import type {BookingWizardContextValue} from './BookingWizardProvider.types';
 
 export const BookingWizardContext = createContext<BookingWizardContextValue>();
 
-// useContext throws when no provider is mounted (in 1.x, check for undefined and throw yourself)
 export function useBookingWizard(): BookingWizardContextValue {
   return useContext(BookingWizardContext);
 }
@@ -90,5 +89,5 @@ bookingWizardProvider/
 └── BookingWizardProvider.constants.ts
 ```
 
-- Consumers call `use{Name}()`, never `useContext` directly, so every consumer imports the same name and nobody writes `useContext(...)!`.
+- Consumers call `use{Name}()`, never `useContext` directly, so every consumer imports the same name and nobody writes `useContext(...)!`. `use{Name}()` throws when no provider is mounted.
 - The context value exposes state and named actions, not the raw setter, as with module stores.
