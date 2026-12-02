@@ -45,7 +45,6 @@ describe('filterGuests', () => {
 ## Reactive Code
 
 - Test `create*` functions (query wrappers and other functions that create reactive state) inside `createRoot`, and dispose of the root at the end of each test.
-- In a 2.x package, writes are batched: call `flush()` after an action before asserting on state. In 1.x, reads update immediately (see [the version table](SKILL.md#solid-versions)).
 - Module stores (`.store.ts`) already create their own root when imported, so test them by calling their actions directly. They are singletons: reset them between tests through an exported action, or test the logic in `.utils.ts` instead.
 
 ## Components

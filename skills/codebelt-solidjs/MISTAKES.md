@@ -63,7 +63,7 @@ The review and self-check list for projects that use this guide. In a codebase w
 | Wrong | Right |
 |-------|-------|
 | `className`, `htmlFor` | `class`, `for` |
-| `` class={`btn ${isActive() ? 'active' : ''}`} `` | 1.x: `class="btn" classList={{active: isActive()}}`. 2.x: `class={['btn', {active: isActive()}]}` |
+| `` class={`btn ${isActive() ? 'active' : ''}`} `` | Solid's conditional-class syntax, such as `class={['btn', {active: isActive()}]}` |
 | Class strings stored in `.constants.ts` | Write them in JSX |
 | `GuestCard.css` imported by a component | `GuestCard.module.css` next to it, or the project's utility classes |
 | `<div onClick>` / `<li onClick>` for clickable UI | `<button type="button" onClick>` |
@@ -86,11 +86,3 @@ The review and self-check list for projects that use this guide. In a codebase w
 | Store in `stores/toastStore.ts` | `stores/toastStore/toastStore.store.ts` |
 | Exporting a store's setter | Export read-only state and named action functions |
 | `useContext(BookingWizardContext)!` in a component | `useBookingWizard()` from `BookingWizardProvider.context.ts`, which throws when the provider is missing |
-
-## Solid Versions
-
-| Wrong | Right |
-|-------|-------|
-| Reading the `solid-js` version from the monorepo root | Read the `package.json` nearest to the file |
-| `classList`, `<Index>`, `Context.Provider` or path setters in a 2.x package | The 2.x forms in [the version table](SKILL.md#solid-versions) |
-| Solid code copied from a package on another Solid version | Write it for this package's version |

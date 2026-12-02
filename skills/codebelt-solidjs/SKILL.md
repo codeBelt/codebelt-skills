@@ -7,7 +7,7 @@ description: CodeBelt's conventions for how files in a SolidJS and TypeScript pr
 
 These conventions make every file predictable: you can guess a file's path, name and contents before you open it, and the same kind of code looks the same everywhere in the app.
 
-The guide covers **structure and code shape**: where code goes, how files are named, what each file holds and how it's laid out. It doesn't teach the Solid API; for that, use the Solid documentation and the patterns already in the package.
+The guide covers **structure and code shape**: where code goes, how files are named, what each file holds and how it's laid out. It doesn't teach the Solid API (see [The Solid API](#the-solid-api)).
 
 ## First: does this project use CodeBelt style?
 
@@ -27,30 +27,13 @@ The guide assumes:
 - Optionally, a schema validation library for API responses (Zod, Valibot, ArkType or similar)
 - Bun, Vitest or Jest for tests
 
-Use the router, UI library, icon set, styling approach, HTTP client, fetching library, validator and test runner the project already has, and only those. When the project uses ESLint, it should include `eslint-plugin-solid`, which catches destructured props and similar mistakes automatically: the `recommended` config in a 1.x package, the `v2` config (`eslint-plugin-solid/configs/v2`, which needs ESLint 9+ and Node 22+) in a 2.x package. Suggest it when it's missing, and add it only if the user agrees.
+Use the router, UI library, icon set, styling approach, HTTP client, fetching library, validator and test runner the project already has, and only those. When the project uses ESLint, it should include `eslint-plugin-solid` with the config for its Solid version, which catches destructured props and similar mistakes automatically. Suggest it when it's missing, and add it only if the user agrees.
 
-## Solid Versions
+## The Solid API
 
-A repository can hold packages on different Solid versions, for example a monorepo with one app on 1.x and another on 2.x. Settle the version before writing or reviewing any Solid code:
+The rules in this guide are the same in every Solid version. The code examples use Solid 2 syntax, but they are there to show where code goes and how a file is laid out, not how the API works.
 
-1. **Read the version for the package you're working in**, from the `package.json` nearest to the file, not the repository root. If it says `catalog:`, `workspace:` or a range you can't resolve, read the installed version from that package's `node_modules/solid-js/package.json` or from the lockfile.
-2. **Apply the structure rules in every version.** File placement, naming, file contents and component file shape are the same in 1.x and 2.x. The code examples in this guide use 2.x syntax, and the table below gives the 1.x forms; the syntax in them is incidental.
-3. **In a 2.x package, use the 2.x forms in the table below, and look up any other Solid API you aren't sure is unchanged**, in the Solid 2 migration guide and the package's existing code. Most Solid code you have seen is 1.x, so when in doubt, check rather than write from memory.
-4. **Write Solid code for one version per package.** Never copy Solid code between packages on different versions, and never mix 1.x and 2.x APIs in one package. Types, schemas, utils and fetch functions contain no Solid code, so they look the same in both.
-
-Where this guide's own rules use an API that differs between versions:
-
-| Guide rule | 1.x | 2.x |
-|------------|-----|-----|
-| Conditional classes, never string building | `class="btn" classList={{active: isActive()}}` | `class={['btn', {active: isActive()}]}` (`classList` is removed) |
-| Lists of strings or numbers, or keyed by position | `<Index each={...}>` | `<For each={...} keyed={false}>` (`<Index>` is removed) |
-| Store actions write through the setter | Path setter: `setState('toasts', (previousToasts) => [...previousToasts, toast])` | Draft setter: `setState((draft) => { draft.toasts.push(toast); })` |
-| Store imports | `createStore` from `solid-js/store` | `createStore` from `solid-js` |
-| Providers in their own `.tsx` file | `<BookingWizardContext.Provider value={value}>` | `<BookingWizardContext value={value}>` (`.Provider` is removed) |
-| `use{Name}` function that throws when the provider is missing | Check for `undefined` and throw | Keep the function, so every consumer imports the same name; `useContext` on a context without a default already throws, so the explicit check can go |
-| Tests read state right after an action | Reads update immediately | Writes are batched: call `flush()` before asserting |
-
-This table is checked against the stable Solid 2.0 migration guide (`solid-js@2.0.1`). If the docs or the package's own code disagree with it, they win.
+Write the Solid code itself for the version installed in the package you're working in. Read it from the `package.json` nearest to the file, not the repository root, and look APIs up in that version's documentation, the guides it ships in `node_modules/solid-js/` when there are any, and the package's existing code. Most Solid code you have seen is 1.x, so look an API up rather than writing it from memory.
 
 ## Quick Reference
 
@@ -97,7 +80,7 @@ To choose between `ui/`, `shared/` and `pages/`, follow [Choosing a Component Ti
 | Signals | Noun for the getter, `set` + noun for the setter | `const [count, setCount] = createSignal(0)` |
 | Memos and derived values | Noun, no `get` prefix | `const visibleGuests = createMemo(...)` |
 | Updater function args | `previous` prefix | `setCount((previousCount) => previousCount + 1)` |
-| Store draft setter args (2.x) | `draft` | `setState((draft) => { draft.toasts.push(toast); })` |
+| Store draft setter args | `draft` | `setState((draft) => { draft.toasts.push(toast); })` |
 | Functions that create reactive state | `create` prefix | `createGuestsQuery` |
 | Functions that read a context | `use` prefix | `useTheme()` |
 | Internal handlers | `handle` prefix | `handleSubmit`, `handleFilterChange` |
@@ -152,7 +135,7 @@ export function GuestCard(props: Props) {
 
 - Declare the component as `export function Name(props: Props)`: a named function and a named export, not an arrow function.
 - Read props as `props.x` wherever they're used, in the signature and the body alike; never destructure them. This is the main visible difference from CodeBelt's React guide, which destructures in the signature.
-- Put conditional markup in `<Show>` or `<Switch>` and lists in Solid's list components (`<For>`, plus `<Index>` in 1.x or `<For keyed={false}>` in 2.x). No early returns and no `.map()` in JSX. Ternaries are fine for small inline values.
+- Put conditional markup in `<Show>` or `<Switch>` and lists in Solid's list components. No early returns and no `.map()` in JSX. Ternaries are fine for small inline values.
 - Signals, memos and handlers live inside the component. Inline a handler that only forwards a call; extract a `handle*` function when it has real logic.
 
 ### Splitting and Composing Components
@@ -166,7 +149,7 @@ When a component needs variations, let callers pass content in through `children
 Style with whatever the project uses (Tailwind, CSS Modules or plain CSS). Whatever the tool, the code looks like this:
 
 - Use `class` and `for`, not `className` and `htmlFor`.
-- Write conditional classes with Solid's conditional-class syntax: `classList` in 1.x, an object or array in `class` in 2.x. Never build them with template literals, ternaries or concatenation.
+- Write conditional classes with Solid's conditional-class syntax. Never build them with template literals, ternaries or concatenation.
 - Write class strings in the JSX, and keep a variant map in the component file, not in `.constants.ts`.
 - Give a component its own stylesheet as a CSS Module next to it, `{ComponentName}.module.css`. Global rules live in `styles/`; components never import plain `.css` files of their own.
 
@@ -221,7 +204,7 @@ Utilities are plain TypeScript: no signals, no JSX. Reactive code belongs in a c
 
 ### Reviewing Code
 
-1. Check that the project uses this style (see [the first section](#first-does-this-project-use-codebelt-style)) and which Solid version each file's package uses.
+1. Check that the project uses this style (see [the first section](#first-does-this-project-use-codebelt-style)).
 2. Check every file against every table in [MISTAKES.md](MISTAKES.md), and open the detailed reference file for any area the code touches.
 3. Report only what this guide covers. Leave general bugs and code quality outside the guide to other reviews.
 4. For each problem, give what's wrong, what it should be, and a short reason. Group the problems under the MISTAKES.md section headings.
